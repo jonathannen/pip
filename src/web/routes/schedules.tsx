@@ -1,12 +1,15 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { list, timesIn, ZONES } from '../schedule-times';
+import type { Day } from '../schedule-times';
+import { list, timesIn, weeklyTimesIn, ZONES } from '../schedule-times';
 import styles from './schedules.module.css';
 
 export const Route = createFileRoute('/schedules')({ component: Schedules });
 
 interface Schedule {
-  /** The times of day it runs, every day, as `HH:MM` on the clock in `timeZone`. */
+  /** The times of day it runs, as `HH:MM` on the clock in `timeZone`: every day, or on `day` only. */
   readonly times: readonly string[];
+  /** The day of the week it runs, in `timeZone`, when it runs weekly. Left out, it runs daily. */
+  readonly day?: Day;
   /** The time zone it was set in, which its runs follow through clock changes. */
   readonly timeZone: string;
   readonly name: string;
@@ -31,8 +34,8 @@ const SCHEDULES: readonly Schedule[] = [
     timeZone: 'America/New_York',
     name: 'Blog maintenance.',
     what: 'Fixes typos in posts and shorts, checks for broken links and compresses new images on jonathannen.com, committed straight to main in jonathannen/jonathannen.com (the steps are its daily-maintenance command). Reports what it fixed and what needs you; one line on days with nothing to do.',
-    where: 'JNN BLOG',
-    whereUrl: 'https://jondev.slack.com/archives/C0CKTP9RRM4',
+    where: 'JNN BLOG LOOP',
+    whereUrl: 'https://jondev.slack.com/archives/C0CN17U26FM',
   },
   {
     times: ['06:34'],
@@ -49,6 +52,15 @@ const SCHEDULES: readonly Schedule[] = [
     what: 'Checks Hacker News, Lobsters, LinkedIn and X for replies to Jon and for posts worth engaging with, and drafts replies and comments, which he posts himself. Reports as one numbered list, with the drafts to copy in its thread. Announces each new jonathannen.com post or short on LinkedIn, X and Bluesky, gives the daily submission picks on the first run of the day, and commits post stats to memory/social.md in jonathannen/jonathannen.com. Nothing outside 7am to 7pm where Jon is.',
     where: 'JNN SOCIAL',
     whereUrl: 'https://jondev.slack.com/archives/C0CKEA9KW90',
+  },
+  {
+    times: ['08:38'],
+    day: 'Monday',
+    timeZone: 'Australia/Sydney',
+    name: 'Weekly newsletter draft.',
+    what: 'Drafts the week\'s issue of the Buttondown newsletter You Are Not The Sea from the posts and shorts published on jonathannen.com in the last seven days, plus one older post worth rereading and one outside link, and saves it in Buttondown as a draft. Reports the subject, the draft and its edit link; it is scheduled for Thursday 00:30 Sydney only when you reply "schedule".',
+    where: 'JNN BLOG LOOP',
+    whereUrl: 'https://jondev.slack.com/archives/C0CN17U26FM',
   },
 ];
 
@@ -71,10 +83,20 @@ function Schedules() {
             <tr key={schedule.name}>
               <td className={styles.short} data-label="When">
                 <span>
-                  Daily
+                  {schedule.day ? 'Weekly' : 'Daily'}
                   {ZONES.map((zone) => (
                     <span className={styles.zone} key={zone.timeZone}>
-                      {list(timesIn(schedule.times, schedule.timeZone, zone.timeZone, now))}{' '}
+                      {list(
+                        schedule.day
+                          ? weeklyTimesIn(
+                              schedule.day,
+                              schedule.times,
+                              schedule.timeZone,
+                              zone.timeZone,
+                              now,
+                            )
+                          : timesIn(schedule.times, schedule.timeZone, zone.timeZone, now),
+                      )}{' '}
                       {zone.label}
                     </span>
                   ))}

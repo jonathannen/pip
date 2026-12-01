@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { list, timesIn, ZONES } from '../src/web/schedule-times';
+import { list, timesIn, weeklyTimesIn, ZONES } from '../src/web/schedule-times';
 
 const NEW_YORK = 'America/New_York';
 const SYDNEY = 'Australia/Sydney';
@@ -80,6 +80,51 @@ describe('schedule times', () => {
     expect(timesIn(['05:00'], PACIFIC, SYDNEY, new Date('2026-11-27T16:48:00Z'))).toEqual([
       '12:00am',
     ]);
+  });
+
+  it('shows a weekly time with the day it is on each clock', () => {
+    // Monday 8:38am in Sydney is still Sunday in the Americas. It is Tuesday in Sydney at `now`, so
+    // the run is the Monday after, 7 December.
+    const now = new Date('2026-12-01T01:49:00Z');
+    expect(weeklyTimesIn('Monday', ['08:38'], SYDNEY, SYDNEY, now)).toEqual(['Monday 8:38am']);
+    expect(weeklyTimesIn('Monday', ['08:38'], SYDNEY, PACIFIC, now)).toEqual(['Sunday 1:38pm']);
+    expect(weeklyTimesIn('Monday', ['08:38'], SYDNEY, NEW_YORK, now)).toEqual(['Sunday 4:38pm']);
+    // July: Sydney on standard time, the Americas on daylight time.
+    const july = new Date('2026-07-15T12:00:00Z');
+    expect(weeklyTimesIn('Monday', ['08:38'], SYDNEY, SYDNEY, july)).toEqual(['Monday 8:38am']);
+    expect(weeklyTimesIn('Monday', ['08:38'], SYDNEY, PACIFIC, july)).toEqual(['Sunday 3:38pm']);
+    expect(weeklyTimesIn('Monday', ['08:38'], SYDNEY, NEW_YORK, july)).toEqual(['Sunday 6:38pm']);
+  });
+
+  it('shows a weekly time for today when today is its day', () => {
+    // 9am on Monday 30 November in Sydney.
+    const now = new Date('2026-11-29T22:00:00Z');
+    expect(weeklyTimesIn('Monday', ['08:38'], SYDNEY, PACIFIC, now)).toEqual(['Sunday 1:38pm']);
+  });
+
+  it('gives a weekly time the offsets of the day it runs, not of today', () => {
+    // Sydney goes forward on Sunday 4 October 2026. From the Saturday before, the next run is
+    // Monday 5 October, on daylight time; a week earlier it was on standard time.
+    expect(
+      weeklyTimesIn('Monday', ['08:38'], SYDNEY, PACIFIC, new Date('2026-09-25T22:00:00Z')),
+    ).toEqual(['Sunday 3:38pm']);
+    expect(
+      weeklyTimesIn('Monday', ['08:38'], SYDNEY, PACIFIC, new Date('2026-10-02T22:00:00Z')),
+    ).toEqual(['Sunday 2:38pm']);
+  });
+
+  it('moves a weekly time to the day after where it is already tomorrow', () => {
+    const now = new Date('2026-12-01T01:49:00Z');
+    expect(weeklyTimesIn('Monday', ['03:00', '17:00'], PACIFIC, SYDNEY, now)).toEqual([
+      'Monday 10:00pm',
+      'Tuesday 12:00pm',
+    ]);
+    expect(weeklyTimesIn('Saturday', ['17:00'], PACIFIC, SYDNEY, now)).toEqual(['Sunday 12:00pm']);
+  });
+
+  it('shows a daily time with no day', () => {
+    const now = '2026-12-01T01:49:00Z';
+    expect(lines(['08:38'], SYDNEY, now)).toEqual(['8:38am Sydney', '1:38pm Pacific']);
   });
 
   it('joins a list with commas and a final and', () => {
