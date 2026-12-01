@@ -34,8 +34,8 @@ const SCHEDULES: readonly Schedule[] = [
     timeZone: 'America/New_York',
     name: 'Blog maintenance.',
     what: 'Fixes typos in posts and shorts, checks for broken links and compresses new images on jonathannen.com, committed straight to main in jonathannen/jonathannen.com (the steps are its daily-maintenance command). Reports what it fixed and what needs you; one line on days with nothing to do.',
-    where: 'JNN BLOG',
-    whereUrl: 'https://jondev.slack.com/archives/C0CKTP9RRM4',
+    where: 'JNN BLOG LOOP',
+    whereUrl: 'https://jondev.slack.com/archives/C0CN17U26FM',
   },
   {
     times: ['06:34'],
