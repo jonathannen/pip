@@ -1,12 +1,15 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { list, timesIn, ZONES } from '../schedule-times';
+import type { Day } from '../schedule-times';
+import { list, timesIn, weeklyTimesIn, ZONES } from '../schedule-times';
 import styles from './schedules.module.css';
 
 export const Route = createFileRoute('/schedules')({ component: Schedules });
 
 interface Schedule {
-  /** The times of day it runs, every day, as `HH:MM` on the clock in `timeZone`. */
+  /** The times of day it runs, as `HH:MM` on the clock in `timeZone`: every day, or on `day` only. */
   readonly times: readonly string[];
+  /** The day of the week it runs, in `timeZone`, when it runs weekly. Left out, it runs daily. */
+  readonly day?: Day;
   /** The time zone it was set in, which its runs follow through clock changes. */
   readonly timeZone: string;
   readonly name: string;
@@ -50,6 +53,15 @@ const SCHEDULES: readonly Schedule[] = [
     where: 'JNN SOCIAL',
     whereUrl: 'https://jondev.slack.com/archives/C0CKEA9KW90',
   },
+  {
+    times: ['08:38'],
+    day: 'Monday',
+    timeZone: 'Australia/Sydney',
+    name: 'Weekly newsletter draft.',
+    what: 'Drafts the week\'s issue of the Buttondown newsletter You Are Not The Sea from the posts and shorts published on jonathannen.com in the last seven days, plus one older post worth rereading and one outside link, and saves it in Buttondown as a draft. Reports the subject, the draft and its edit link; it is scheduled for Thursday 00:30 Sydney only when you reply "schedule".',
+    where: 'JNN BLOG LOOP',
+    whereUrl: 'https://jondev.slack.com/archives/C0CN17U26FM',
+  },
 ];
 
 /** The scheduled tasks that run for Jon, when on the clocks he keeps, and where each one reports. */
@@ -71,10 +83,20 @@ function Schedules() {
             <tr key={schedule.name}>
               <td className={styles.short} data-label="When">
                 <span>
-                  Daily
+                  {schedule.day ? 'Weekly' : 'Daily'}
                   {ZONES.map((zone) => (
                     <span className={styles.zone} key={zone.timeZone}>
-                      {list(timesIn(schedule.times, schedule.timeZone, zone.timeZone, now))}{' '}
+                      {list(
+                        schedule.day
+                          ? weeklyTimesIn(
+                              schedule.day,
+                              schedule.times,
+                              schedule.timeZone,
+                              zone.timeZone,
+                              now,
+                            )
+                          : timesIn(schedule.times, schedule.timeZone, zone.timeZone, now),
+                      )}{' '}
                       {zone.label}
                     </span>
                   ))}

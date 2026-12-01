@@ -11,6 +11,19 @@ export const ZONES: readonly Zone[] = [
   { label: 'Pacific', timeZone: 'America/Los_Angeles' },
 ];
 
+/** The days of the week, in the order `Date#getUTCDay` numbers them. */
+export const DAYS = [
+  'Sunday',
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+] as const;
+
+export type Day = (typeof DAYS)[number];
+
 const MINUTE = 60_000;
 const DAY = 24 * 60 * MINUTE;
 
@@ -65,6 +78,32 @@ export function timesIn(
     })
     .sort((a, b) => a - b)
     .map(clock);
+}
+
+/**
+ * A weekly schedule's times (`08:38` on `day`, on the clock in `from`, where it was set) as the
+ * clock in `to` reads them, each with the day it is there (`Sunday 1:38pm`), in the order they run.
+ * The day is read off the date the run lands on in `to`, which can be the day before or after
+ * `day`. The answer is for the next `day` in `from`, the day it is at `now` included, so it has the
+ * offsets of the day of that run.
+ */
+export function weeklyTimesIn(
+  day: Day,
+  times: readonly string[],
+  from: string,
+  to: string,
+  now: Date,
+): readonly string[] {
+  const today = wallClock(now.getTime(), from);
+  const midnight = today - (today % DAY);
+  const ahead = (DAYS.indexOf(day) - new Date(midnight).getUTCDay() + 7) % 7;
+  return times
+    .map((time) => {
+      const minutes = Number(time.slice(0, 2)) * 60 + Number(time.slice(3));
+      return wallClock(instantAt(midnight + ahead * DAY + minutes * MINUTE, from), to);
+    })
+    .sort((a, b) => a - b)
+    .map((wall) => `${DAYS[new Date(wall).getUTCDay()]} ${clock((wall % DAY) / MINUTE)}`);
 }
 
 /** `a`, `a and b`, `a, b and c`. */
