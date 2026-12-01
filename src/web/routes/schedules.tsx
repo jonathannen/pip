@@ -44,7 +44,7 @@ const SCHEDULES: readonly Schedule[] = [
   },
   {
     times: ['07:36', '12:36', '17:36'],
-    timeZone: 'America/Los_Angeles',
+    timeZone: 'Australia/Sydney',
     name: 'Social interactions check.',
     what: 'Checks Hacker News, Lobsters, LinkedIn and X for replies to Jon and for posts worth engaging with, and drafts replies and comments, which he posts himself. Reports as one numbered list, with the drafts to copy in its thread. Announces each new jonathannen.com post or short on LinkedIn, X and Bluesky, gives the daily submission picks on the first run of the day, and commits post stats to memory/social.md in jonathannen/jonathannen.com. Nothing outside 7am to 7pm where Jon is.',
     where: 'JNN SOCIAL',
